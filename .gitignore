@@ -1,0 +1,12 @@
+# fichiers compilés
+jeu_de_la_vie
+tests_unitaires
+*.o
+*.exe
+# résultats du mode console
+*_out/
+# documentation générée
+docs/html/
+# fichiers temporaires
+*.tmp
+.vscode/

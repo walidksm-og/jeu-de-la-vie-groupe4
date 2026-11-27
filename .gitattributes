@@ -1,0 +1,3 @@
+# fins de ligne Linux partout (Makefile, sources, grilles)
+* text=auto eol=lf
+*.png binary

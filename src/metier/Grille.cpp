@@ -2,15 +2,18 @@
 
 #include <stdexcept>
 
+#include "metier/Motif.h"
 #include "metier/Regle.h"
 
 namespace jdv::metier {
 
+// Crée la grille et toutes ses cellules (mortes au départ).
 Grille::Grille(int lignes, int colonnes) : lignes(lignes), colonnes(colonnes) {
     if (!dimensionValide(lignes) || !dimensionValide(colonnes)) {
         throw std::invalid_argument("Taille de grille invalide");
     }
-    cellules.resize(static_cast<std::size_t>(lignes) * static_cast<std::size_t>(colonnes));
+    // Le tableau contient lignes x colonnes cellules, créées avec Cellule() donc mortes.
+    cellules.resize(lignes * colonnes);
 }
 
 int Grille::getLignes() const {
@@ -21,6 +24,7 @@ int Grille::getColonnes() const {
     return colonnes;
 }
 
+// Renvoie la cellule demandée, après avoir vérifié qu'elle est bien dans la grille.
 Cellule& Grille::cellule(int ligne, int colonne) {
     if (!contient(ligne, colonne)) {
         throw std::out_of_range("Cellule hors de la grille");
@@ -28,6 +32,7 @@ Cellule& Grille::cellule(int ligne, int colonne) {
     return cellules[indice(ligne, colonne)];
 }
 
+// Même méthode, mais pour une grille qu'on n'a pas le droit de modifier (const).
 const Cellule& Grille::cellule(int ligne, int colonne) const {
     if (!contient(ligne, colonne)) {
         throw std::out_of_range("Cellule hors de la grille");
@@ -35,43 +40,65 @@ const Cellule& Grille::cellule(int ligne, int colonne) const {
     return cellules[indice(ligne, colonne)];
 }
 
+// Compte les voisines vivantes : on regarde les 9 cases du carré 3 x 3 autour de la cellule,
+// sauf la case du centre (la cellule elle-même).
+// dl et dc valent -1, 0 ou 1 : c'est le décalage en ligne et en colonne.
 int Grille::compterVoisinesVivantes(int ligne, int colonne) const {
     int total = 0;
     for (int dl = -1; dl <= 1; ++dl) {
         for (int dc = -1; dc <= 1; ++dc) {
-            if ((dl != 0 || dc != 0) && vivanteEn(ligne + dl, colonne + dc)) {
-                ++total;
+            bool estLeCentre = (dl == 0 && dc == 0);
+            if (!estLeCentre && vivanteEn(ligne + dl, colonne + dc)) {
+                total++;
             }
         }
     }
     return total;
 }
 
+// Compte toutes les cellules vivantes de la grille.
 int Grille::compterVivantes() const {
     int total = 0;
     for (const Cellule& c : cellules) {
-        total += c.estVivante() ? 1 : 0;
+        if (c.estVivante()) { total++; }
     }
     return total;
 }
 
+// Calcule l'itération suivante en deux temps :
+//  1) chaque cellule prépare son prochain état (personne ne change encore) ;
+//  2) toutes les cellules passent à leur nouvel état en même temps.
 bool Grille::evoluer(const Regle& regle) {
     for (int l = 0; l < lignes; ++l) {
         for (int c = 0; c < colonnes; ++c) {
             cellules[indice(l, c)].preparer(regle, compterVoisinesVivantes(l, c));
         }
     }
-    bool change = false;
+    bool change = false;  // devient vrai si au moins une cellule change
     for (Cellule& c : cellules) {
-        change = c.appliquer() || change;
+        if (c.appliquer()) { change = true; }
     }
     return change;
+}
+
+// Pose un motif (planeur, bloc...) : chaque case du motif devient vivante,
+// sauf si c'est un obstacle (un obstacle ne change jamais).
+void Grille::placerMotif(const Motif& motif, int ligne, int colonne) {
+    for (const Position& position : motif.getCellules()) {
+        int l = ligne + position.ligne;
+        int c = colonne + position.colonne;
+        if (normaliser(l, c) && !cellules[indice(l, c)].getEtat().estObstacle()) {
+            cellules[indice(l, c)].setEtat(EtatVivant::instance());
+        }
+    }
 }
 
 bool Grille::estTorique() const {
     return false;
 }
 
+// Deux grilles sont égales si elles ont la même taille et le même état dans chaque case.
+// Les états sont uniques : on compare donc leurs adresses (&).
 bool Grille::operator==(const Grille& autre) const {
     if (lignes != autre.lignes || colonnes != autre.colonnes) {
         return false;
@@ -92,19 +119,22 @@ bool Grille::dimensionValide(int dimension) {
     return dimension >= 1 && dimension <= DIMENSION_MAX;
 }
 
+// Bords fermés : une case hors de la grille n'existe pas, on renvoie donc faux.
 bool Grille::normaliser(int& ligne, int& colonne) const {
-    return contient(ligne, colonne);  // bords fermés : rien n'existe hors de la grille
+    return contient(ligne, colonne);
 }
 
 bool Grille::contient(int ligne, int colonne) const {
     return ligne >= 0 && ligne < lignes && colonne >= 0 && colonne < colonnes;
 }
 
+// Les cellules sont rangées ligne après ligne dans un seul tableau.
+// Exemple avec 10 colonnes : la case (2, 3) est à la position 2 x 10 + 3 = 23.
 std::size_t Grille::indice(int ligne, int colonne) const {
-    return static_cast<std::size_t>(ligne) * static_cast<std::size_t>(colonnes)
-           + static_cast<std::size_t>(colonne);
+    return ligne * colonnes + colonne;
 }
 
+// Vrai si la case existe (après normaliser) et que sa cellule est vivante.
 bool Grille::vivanteEn(int ligne, int colonne) const {
     return normaliser(ligne, colonne) && cellules[indice(ligne, colonne)].estVivante();
 }

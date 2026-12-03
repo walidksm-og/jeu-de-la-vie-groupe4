@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "TestsDonnees.h"
 #include "TestsEvolution.h"
 #include "TestsRegles.h"
 
@@ -23,6 +24,7 @@ int main() {
     std::vector<std::unique_ptr<SuiteDeTests>> suites;
     suites.push_back(std::make_unique<TestsRegles>());
     suites.push_back(std::make_unique<TestsEvolution>());
+    suites.push_back(std::make_unique<TestsDonnees>());
     int echecs = 0;
     for (const std::unique_ptr<SuiteDeTests>& suite : suites) {
         echecs += suite->lancer(std::cout);  // polymorphisme : chaque suite lance ses propres tests

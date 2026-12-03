@@ -1,17 +1,31 @@
 # Jeu de la vie — compilation sous Linux (Ubuntu / Linux Mint)
 # Prérequis : sudo apt-get install g++ make libsfml-dev
 #
-#   make               vérifie que tout le code compile sans aucun avertissement
-#   make CXX=clang++   même vérification avec Clang au lieu de GCC
-#
-# Le programme et les tests seront ajoutés dès que leurs fichiers existeront.
+#   make            compile les tests unitaires (tests_unitaires)
+#   make test       compile puis lance les tests unitaires
+#   make clean      supprime les fichiers compilés
+#   make CXX=clang++   compile avec Clang au lieu de GCC
 
 CXX      ?= g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 -Isrc
-SOURCES  := $(wildcard src/*/*.cpp)
 
-.PHONY: all
+SRC_METIER  := $(wildcard src/metier/*.cpp)
+SRC_DONNEES := $(wildcard src/donnees/*.cpp)
+SRC_TESTS   := $(wildcard tests/*.cpp)
+HEADERS     := $(wildcard src/*/*.h tests/*.h)
 
-# Compile chaque fichier source sans créer d'exécutable (il n'y a pas encore de fonction main).
-all:
-	@for f in $(SOURCES); do echo "$(CXX) -c $$f"; $(CXX) $(CXXFLAGS) -c $$f -o /dev/null || exit 1; done
+TESTS     := tests_unitaires
+
+.PHONY: all test clean
+
+all: $(TESTS)
+
+# Les tests n'ont pas besoin de SFML : ils ne testent que les couches métier et données.
+$(TESTS): $(SRC_METIER) $(SRC_DONNEES) $(SRC_TESTS) $(HEADERS)
+	$(CXX) $(CXXFLAGS) $(SRC_METIER) $(SRC_DONNEES) $(SRC_TESTS) -o $@
+
+test: $(TESTS)
+	./$(TESTS)
+
+clean:
+	rm -f $(TESTS)

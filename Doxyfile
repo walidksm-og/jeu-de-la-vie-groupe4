@@ -1,0 +1,10 @@
+PROJECT_NAME     = "Jeu de la vie"
+OUTPUT_LANGUAGE  = French
+INPUT            = src tests README.md docs/DEVELOPPEUR.md
+RECURSIVE        = YES
+FILE_PATTERNS    = *.h *.cpp *.md
+USE_MDFILE_AS_MAINPAGE = README.md
+OUTPUT_DIRECTORY = docs
+GENERATE_LATEX   = NO
+EXTRACT_PRIVATE  = YES
+HAVE_DOT         = NO

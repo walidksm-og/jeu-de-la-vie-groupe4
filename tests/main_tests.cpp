@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "TestsEvolution.h"
 #include "TestsRegles.h"
 
 using namespace jdv::tests;
@@ -21,6 +22,7 @@ int main() {
     // Un tableau de suites de tests. Chaque case est un pointeur vers la classe mère SuiteDeTests.
     std::vector<std::unique_ptr<SuiteDeTests>> suites;
     suites.push_back(std::make_unique<TestsRegles>());
+    suites.push_back(std::make_unique<TestsEvolution>());
     int echecs = 0;
     for (const std::unique_ptr<SuiteDeTests>& suite : suites) {
         echecs += suite->lancer(std::cout);  // polymorphisme : chaque suite lance ses propres tests

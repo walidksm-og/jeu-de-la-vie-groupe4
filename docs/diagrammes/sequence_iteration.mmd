@@ -1,0 +1,40 @@
+%%{init: {"sequence": {"mirrorActors": false, "actorMargin": 22, "width": 110, "messageFontSize": 19, "actorFontSize": 19, "noteFontSize": 18, "messageMargin": 30, "boxMargin": 6}}}%%
+sequenceDiagram
+    autonumber
+    participant J as :Jeu
+    participant G as :Grille
+    participant P as :CalculParallele
+    participant C as :Cellule
+    participant E as :EtatCellule
+    participant R as :Regle
+    J->>G: evoluer(regle, calcul)
+    G->>P: repartir(lignes, travail)
+    par thread 1 : première bande de lignes
+        P->>G: preparerLignes(regle, debut, fin)
+        loop phase 1 : pour chaque cellule (l, c) de la bande
+            G->>G: compterVoisinesVivantes(l, c)
+            G->>C: preparer(regle, voisines)
+            C->>E: suivant(regle, voisines)
+            alt état réel = EtatVivant
+                E->>R: survie(voisines)
+                R-->>E: vrai / faux
+            else état réel = EtatMort
+                E->>R: naissance(voisines)
+                R-->>E: vrai / faux
+            else état réel = EtatObstacle
+                Note over E: ne change jamais
+            end
+            E-->>C: état suivant
+            Note over C: prochainEtat = état suivant
+        end
+    and threads 2 à n : les autres bandes, en même temps
+        P->>G: preparerLignes(regle, debut, fin)
+        Note over G,R: même calcul, sur d'autres lignes
+    end
+    P-->>G: toutes les bandes sont finies (join)
+    loop phase 2 : pour chaque cellule (un seul thread)
+        G->>C: appliquer()
+        C-->>G: vrai si l'état a changé
+    end
+    G-->>J: vrai si au moins une cellule a changé
+    Note over J: si faux : stable = vrai

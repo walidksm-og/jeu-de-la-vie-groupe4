@@ -97,7 +97,7 @@ src/metier/         logique du jeu : Jeu, Grille, GrilleTorique, Cellule, EtatCe
 src/donnees/        fichiers : FichierGrille (lecture/écriture), DossierSortie (<nom>_out)
 tests/              tests unitaires (sans bibliothèque externe)
 exemples/           grilles de démonstration et fichiers incorrects
-docs/               documentation développeur
+docs/               documentation développeur et sources des diagrammes UML (docs/diagrammes/)
 ```
 
 La documentation développeur (classes, ajout d'une règle, tests) est dans

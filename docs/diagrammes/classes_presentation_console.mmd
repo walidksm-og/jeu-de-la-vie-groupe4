@@ -1,0 +1,59 @@
+classDiagram
+direction TB
+class Application {
+    -options : Options
+    +Application(options : Options)
+    +lancer() void
+    -creerJeu() unique_ptr~Jeu~
+    -creerMode() unique_ptr~Mode~
+}
+class Options {
+    +DELAI_PAR_DEFAUT : int = 200$
+    -programme : string
+    -fichier : string
+    -console : bool
+    -aideDemandee : bool
+    -iterations : int
+    -delai : int
+    -torique : bool
+    -threads : int
+    -Options()
+    +analyser(argc : int, argv : char**)$ Options
+    +aide(programme : const string&)$ string
+    +getProgramme() const string&
+    +getFichier() const string&
+    +estModeConsole() bool
+    +demandeAide() bool
+    +getIterations() int
+    +getDelai() int
+    +estTorique() bool
+    +getThreads() int
+    -lireOption(args : const vector~string~&, i : size_t&) void
+    -lireEntier(args : const vector~string~&, i : size_t)$ int
+    -lireTexte(args : const vector~string~&, i : size_t)$ const string&
+}
+class Mode {
+    <<abstract>>
+    +executer(jeu : Jeu&)* void
+}
+class ModeConsole {
+    +LARGEUR_MAX_AFFICHAGE : int = 80$
+    -dossier : DossierSortie
+    -iterationsMax : int
+    -sortie : ostream&
+    +ModeConsole(fichierEntree : const string&, iterationsMax : int, sortie : ostream&)
+    +executer(jeu : Jeu&) void
+    -afficher(grille : const Grille&, iteration : int) void
+    -afficherBilan(jeu : const Jeu&) void
+    -symbole(etat : const EtatCellule&)$ char
+}
+class ModeGraphique
+class Jeu
+class DossierSortie
+Application *-- "1" Options
+Application ..> Mode : crée
+Application ..> Jeu : crée
+Mode <|-- ModeConsole
+Mode <|-- ModeGraphique
+Mode ..> Jeu : exécute
+ModeConsole *-- "1" DossierSortie

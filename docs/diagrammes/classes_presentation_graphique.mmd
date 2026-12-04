@@ -1,0 +1,46 @@
+classDiagram
+direction LR
+class ModeGraphique {
+    +DELAI_MIN : int = 10$
+    +DELAI_MAX : int = 5000$
+    -delai : int
+    -iterationsMax : int
+    -enPause : bool
+    -motifChoisi : size_t
+    +ModeGraphique(delai : int, iterationsMax : int)
+    +executer(jeu : Jeu&) void
+    -traiter(action : Action, jeu : Jeu&, vue : const VueSfml&) void
+    -avancer(jeu : Jeu&, horloge : Clock&) void
+    -poserMotif(jeu : Jeu&, vue : const VueSfml&) void
+    -titre(jeu : const Jeu&) string
+}
+class VueSfml {
+    +TAILLE_FENETRE_MAX : float = 800$
+    -tailleCellule : float
+    -fenetre : RenderWindow
+    -carres : VertexArray
+    +VueSfml(lignes : int, colonnes : int)
+    +estOuverte() bool
+    +lireActions() vector~Action~
+    +afficher(grille : const Grille&, titre : const string&) void
+    +celluleSouris(ligne : int&, colonne : int&) bool
+    -remplir(grille : const Grille&) void
+    -ajouterCarre(ligne : int, colonne : int, couleur : Color) void
+    -fermerSiDemande(evenement : const Event&) void
+    -calculerTaille(lignes : int, colonnes : int)$ float
+    -traduire(evenement : const Event&, action : Action&)$ bool
+    -traduireTouche(touche : Key, action : Action&)$ bool
+    -couleur(etat : const EtatCellule&)$ Color
+}
+class Action {
+    <<enumeration>>
+    Pause
+    Accelerer
+    Ralentir
+    MotifSuivant
+    PoserMotif
+    Pas
+}
+ModeGraphique ..> VueSfml : crée et pilote
+ModeGraphique ..> Action : traite
+VueSfml ..> Action : produit

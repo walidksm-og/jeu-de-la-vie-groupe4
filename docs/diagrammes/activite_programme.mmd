@@ -1,0 +1,21 @@
+%%{init: {"flowchart": {"wrappingWidth": 300, "nodeSpacing": 40, "rankSpacing": 40}}}%%
+flowchart TB
+    debut(( )):::depart --> options(Lire les options de la ligne de commande)
+    options --> d1{ }
+    d1 -->|"[options invalides]"| erreur1(Afficher l'erreur et l'aide)
+    d1 -->|"[--aide]"| aide(Afficher l'aide)
+    d1 -->|"[options valides]"| charger(Lire et vérifier le fichier de la grille ⋔)
+    charger --> d2{ }
+    d2 -->|"[fichier incorrect]"| erreur2(Afficher l'erreur : rangée et colonne fautives)
+    d2 -->|"[fichier correct]"| creer(Créer la grille, la règle de Conway et le jeu)
+    creer --> d3{ }
+    d3 -->|"[--console]"| console(Calculer les itérations, les afficher et les enregistrer dans f_out/)
+    d3 -->|"[sinon]"| graphique(Ouvrir la fenêtre et calculer les itérations jusqu'à sa fermeture)
+    erreur1 --> m{ }
+    aide --> m
+    erreur2 --> m
+    console --> m
+    graphique --> m
+    m --> fin((( ))):::arrivee
+    classDef depart fill:#1F2A44,stroke:#1F2A44
+    classDef arrivee fill:#1F2A44,stroke:#1F2A44,stroke-width:4px

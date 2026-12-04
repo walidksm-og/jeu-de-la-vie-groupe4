@@ -1,0 +1,53 @@
+classDiagram
+direction TB
+class EtatCellule {
+    <<abstract>>
+    #EtatCellule()
+    +EtatCellule(const EtatCellule&) = delete
+    +operator=(const EtatCellule&) EtatCellule& = delete
+    +estVivante()* bool
+    +estObstacle() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int)* const EtatCellule&
+    +code()* int
+    +depuisCode(code : int)$ const EtatCellule*
+}
+class EtatVivant {
+    -EtatVivant()
+    +instance()$ const EtatVivant&
+    +estVivante() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int) const EtatCellule&
+    +code() int
+}
+class EtatMort {
+    -EtatMort()
+    +instance()$ const EtatMort&
+    +estVivante() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int) const EtatCellule&
+    +code() int
+}
+class EtatObstacle {
+    -vivanteFixe : const bool
+    -EtatObstacle(vivanteFixe : bool)
+    +vivant()$ const EtatObstacle&
+    +mort()$ const EtatObstacle&
+    +estVivante() bool
+    +estObstacle() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int) const EtatCellule&
+    +code() int
+}
+EtatCellule <|-- EtatVivant
+EtatCellule <|-- EtatMort
+EtatCellule <|-- EtatObstacle
+class Regle {
+    <<abstract>>
+    +naissance(voisinesVivantes : int)* bool
+    +survie(voisinesVivantes : int)* bool
+    +nom()* string
+}
+class RegleConway {
+    +naissance(voisinesVivantes : int) bool
+    +survie(voisinesVivantes : int) bool
+    +nom() string
+}
+Regle <|-- RegleConway
+EtatCellule ..> Regle : interroge

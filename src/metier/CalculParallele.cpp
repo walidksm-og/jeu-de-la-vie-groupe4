@@ -34,9 +34,7 @@ void CalculParallele::repartir(int lignes, const std::function<void(int, int)>& 
     for (int b = 0; b < bandes; ++b) {
         fils.emplace_back(travail, lignes * b / bandes, lignes * (b + 1) / bandes);
     }
-    for (std::thread& fil : fils) {
-        fil.join();  // join() attend que ce thread ait fini sa bande
-    }
+    for (std::thread& fil : fils) { fil.join(); }  // join() attend que chaque thread ait fini sa bande
 }
 
 }  // namespace jdv::metier

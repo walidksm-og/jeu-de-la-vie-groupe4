@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <vector>
 
+#include "metier/CalculParallele.h"
 #include "metier/Cellule.h"
 
 namespace jdv::metier {
@@ -37,8 +38,9 @@ public:
     int compterVoisinesVivantes(int ligne, int colonne) const;
     /// Nombre total de cellules vivantes dans la grille.
     int compterVivantes() const;
-    /// Passe à l'itération suivante ; renvoie vrai si au moins une cellule a changé.
-    bool evoluer(const Regle& regle);
+    /// Passe à l'itération suivante, en répartissant le calcul sur les threads de « calcul »
+    /// (un seul thread par défaut) ; renvoie vrai si au moins une cellule a changé.
+    bool evoluer(const Regle& regle, const CalculParallele& calcul = CalculParallele());
     /// Pose un motif dont le coin haut-gauche est (ligne, colonne) ; les obstacles sont gardés.
     void placerMotif(const Motif& motif, int ligne, int colonne);
     /// Vrai pour une grille torique (bords reliés), faux ici.
@@ -64,6 +66,7 @@ private:
     std::vector<Cellule> cellules;  // toutes les cellules à la suite, ligne après ligne
 
     std::size_t indice(int ligne, int colonne) const;
+    void preparerLignes(const Regle& regle, int debut, int fin);
     bool vivanteEn(int ligne, int colonne) const;
 };
 

@@ -16,13 +16,9 @@ Grille::Grille(int lignes, int colonnes) : lignes(lignes), colonnes(colonnes) {
     cellules.resize(lignes * colonnes);
 }
 
-int Grille::getLignes() const {
-    return lignes;
-}
+int Grille::getLignes() const { return lignes; }
 
-int Grille::getColonnes() const {
-    return colonnes;
-}
+int Grille::getColonnes() const { return colonnes; }
 
 // Renvoie la cellule demandée, après avoir vérifié qu'elle est bien dans la grille.
 Cellule& Grille::cellule(int ligne, int colonne) {
@@ -66,14 +62,13 @@ int Grille::compterVivantes() const {
 }
 
 // Calcule l'itération suivante en deux temps :
-//  1) chaque cellule prépare son prochain état (personne ne change encore) ;
-//  2) toutes les cellules passent à leur nouvel état en même temps.
-bool Grille::evoluer(const Regle& regle) {
-    for (int l = 0; l < lignes; ++l) {
-        for (int c = 0; c < colonnes; ++c) {
-            cellules[indice(l, c)].preparer(regle, compterVoisinesVivantes(l, c));
-        }
-    }
+//  1) chaque cellule prépare son prochain état (personne ne change encore).
+//     Les lignes sont découpées en bandes, et chaque bande est préparée par un thread ;
+//  2) quand toutes les bandes sont finies, toutes les cellules changent en même temps.
+// [this, &regle](int debut, int fin) { ... } est une lambda : une petite fonction écrite
+// sur place, qui a le droit d'utiliser la grille (this) et la règle.
+bool Grille::evoluer(const Regle& regle, const CalculParallele& calcul) {
+    calcul.repartir(lignes, [this, &regle](int debut, int fin) { preparerLignes(regle, debut, fin); });
     bool change = false;  // devient vrai si au moins une cellule change
     for (Cellule& c : cellules) {
         if (c.appliquer()) { change = true; }
@@ -93,9 +88,7 @@ void Grille::placerMotif(const Motif& motif, int ligne, int colonne) {
     }
 }
 
-bool Grille::estTorique() const {
-    return false;
-}
+bool Grille::estTorique() const { return false; }
 
 // Deux grilles sont égales si elles ont la même taille et le même état dans chaque case.
 // Les états sont uniques : on compare donc leurs adresses (&).
@@ -111,13 +104,9 @@ bool Grille::operator==(const Grille& autre) const {
     return true;
 }
 
-bool Grille::operator!=(const Grille& autre) const {
-    return !(*this == autre);
-}
+bool Grille::operator!=(const Grille& autre) const { return !(*this == autre); }
 
-bool Grille::dimensionValide(int dimension) {
-    return dimension >= 1 && dimension <= DIMENSION_MAX;
-}
+bool Grille::dimensionValide(int dimension) { return dimension >= 1 && dimension <= DIMENSION_MAX; }
 
 // Bords fermés : une case hors de la grille n'existe pas, on renvoie donc faux.
 bool Grille::normaliser(int& ligne, int& colonne) const {
@@ -132,6 +121,17 @@ bool Grille::contient(int ligne, int colonne) const {
 // Exemple avec 10 colonnes : la case (2, 3) est à la position 2 x 10 + 3 = 23.
 std::size_t Grille::indice(int ligne, int colonne) const {
     return ligne * colonnes + colonne;
+}
+
+// Prépare les cellules des lignes debut à fin - 1 (une bande). On peut le faire dans plusieurs
+// threads en même temps sans risque : chaque thread lit les états actuels, que personne ne
+// modifie pendant cette étape, et n'écrit que le prochain état des cellules de sa bande.
+void Grille::preparerLignes(const Regle& regle, int debut, int fin) {
+    for (int l = debut; l < fin; ++l) {
+        for (int c = 0; c < colonnes; ++c) {
+            cellules[indice(l, c)].preparer(regle, compterVoisinesVivantes(l, c));
+        }
+    }
 }
 
 // Vrai si la case existe (après normaliser) et que sa cellule est vivante.

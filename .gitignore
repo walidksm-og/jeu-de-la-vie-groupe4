@@ -1,6 +1,7 @@
 # fichiers compilés
 jeu_de_la_vie
 tests_unitaires
+tests_tsan
 *.o
 *.exe
 # résultats du mode console

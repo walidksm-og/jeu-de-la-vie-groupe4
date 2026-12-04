@@ -34,6 +34,8 @@ public:
     int getDelai() const;
     /// Vrai avec --torique.
     bool estTorique() const;
+    /// Nombre de threads pour le calcul (--threads) ; 0 = un par cœur du processeur.
+    int getThreads() const;
 
 private:
     // Constructeur privé : on crée les options uniquement avec analyser().
@@ -49,6 +51,7 @@ private:
     int iterations;
     int delai;
     bool torique;
+    int threads;
 };
 
 }  // namespace jdv::presentation

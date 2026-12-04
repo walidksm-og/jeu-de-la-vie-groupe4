@@ -22,6 +22,7 @@ La couche métier ne connaît ni SFML ni les fichiers : on peut la tester seule 
 | `EtatCellule` et ses filles `EtatVivant`, `EtatMort`, `EtatObstacle` | calculent l'état suivant (patron État) |
 | `Regle` et sa fille `RegleConway` | décident des naissances et des survies (patron Stratégie) |
 | `Motif` | constructions pré-programmées (planeur, clignotant, bloc, vaisseau) |
+| `CalculParallele` | découpe la grille en bandes de lignes et lance un `std::thread` par bande |
 | `FichierGrille` | lit et écrit le format de l'énoncé, signale les erreurs (`ErreurFichier`) |
 | `DossierSortie` | crée `<nom>_out/` et y enregistre une grille par itération |
 | `Options` | lit la ligne de commande |
@@ -35,6 +36,15 @@ Toutes les cellules doivent passer de l'itération t à t+1 **en même temps**. 
 d'état tout de suite, ses voisines calculées après elle verraient déjà l'état t+1. `Grille::evoluer()`
 appelle donc d'abord `preparer()` sur toutes les cellules (calcul à partir de la grille t), puis
 `appliquer()` sur toutes (passage à t+1).
+
+## Calcul parallèle
+
+La première étape (`preparer()`) est répartie sur plusieurs threads par `CalculParallele` :
+chaque thread s'occupe d'une bande de lignes. C'est sans risque, car pendant cette étape les
+threads ne font que lire les états actuels, et chacun n'écrit que le prochain état des cellules
+de sa propre bande. La deuxième étape (`appliquer()`) est faite ensuite, par un seul thread.
+`make tsan` relance les tests avec ThreadSanitizer pour vérifier qu'aucune donnée n'est
+partagée de façon dangereuse.
 
 ## Ajouter une nouvelle règle
 

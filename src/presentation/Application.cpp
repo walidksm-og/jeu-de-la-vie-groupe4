@@ -23,12 +23,14 @@ void Application::lancer() {
     mode->executer(*jeu);
 }
 
-// Le jeu = la grille lue dans le fichier + la règle de Conway.
+// Le jeu = la grille lue dans le fichier + la règle de Conway, calculé sur plusieurs threads.
 std::unique_ptr<metier::Jeu> Application::creerJeu() const {
     std::unique_ptr<metier::Grille> grille =
         donnees::FichierGrille::charger(options.getFichier(), options.estTorique());
     std::unique_ptr<metier::Regle> regle = std::make_unique<metier::RegleConway>();
-    return std::make_unique<metier::Jeu>(std::move(grille), std::move(regle));
+    auto jeu = std::make_unique<metier::Jeu>(std::move(grille), std::move(regle));
+    jeu->setThreads(options.getThreads());
+    return jeu;
 }
 
 // Mode console si l'utilisateur a mis --console, sinon mode graphique.

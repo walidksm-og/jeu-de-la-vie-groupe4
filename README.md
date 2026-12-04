@@ -25,6 +25,7 @@ make test       # lance les 50 tests unitaires
 | `--iterations N` | nombre maximal d'itérations | 100 |
 | `--delai MS` | durée entre deux itérations (mode graphique) | 200 ms |
 | `--torique` | grille torique : les bords opposés sont voisins | bords fermés |
+| `--threads N` | nombre de threads pour calculer une itération | un par cœur |
 | `--aide` | affiche l'aide | |
 
 Exemples :
@@ -37,6 +38,10 @@ Exemples :
 ```
 
 L'exécution s'arrête quand l'automate n'évolue plus ou quand le nombre maximal d'itérations est atteint.
+
+Le calcul de chaque itération est réparti sur plusieurs threads (un par cœur du processeur par
+défaut) : la grille est découpée en bandes de lignes, calculées en même temps. `--threads 1`
+désactive le parallélisme.
 
 ### Mode console
 
@@ -78,7 +83,8 @@ Un fichier incorrect est refusé avec un message qui indique la rangée et la co
 
 ```text
 src/presentation/   interface : options, mode console, mode graphique SFML (VueSfml)
-src/metier/         logique du jeu : Jeu, Grille, GrilleTorique, Cellule, EtatCellule, Regle, Motif
+src/metier/         logique du jeu : Jeu, Grille, GrilleTorique, Cellule, EtatCellule, Regle, Motif,
+                    CalculParallele
 src/donnees/        fichiers : FichierGrille (lecture/écriture), DossierSortie (<nom>_out)
 tests/              tests unitaires (sans bibliothèque externe)
 exemples/           grilles de démonstration et fichiers incorrects

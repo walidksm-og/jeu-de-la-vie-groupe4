@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "metier/CalculParallele.h"
 #include "metier/Grille.h"
 #include "metier/Regle.h"
 
@@ -37,10 +38,15 @@ public:
     const Regle& getRegle() const;
     /// Ajoute un motif pendant la simulation (l'automate peut alors évoluer à nouveau).
     void placerMotif(const Motif& motif, int ligne, int colonne);
+    /// Choisit le nombre de threads du calcul (1 au départ, 0 = un par cœur du processeur).
+    void setThreads(int nombre);
+    /// Nombre de threads utilisés pour calculer une itération.
+    int getThreads() const;
 
 private:
     std::unique_ptr<Grille> grille;
     std::unique_ptr<Regle> regle;
+    CalculParallele calcul;  // comment répartir le calcul d'une itération entre les threads
     int iteration;
     bool stable;
 };

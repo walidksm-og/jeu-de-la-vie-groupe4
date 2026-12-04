@@ -114,7 +114,7 @@ bool TestsDonnees::estRefuse(const std::string& contenu) {
 // Charge les deux fichiers, fait avancer le jeu, puis compare avec verifierGrille().
 bool TestsDonnees::comparerFichiers(const std::string& initial, const std::string& attendu, int iterations) {
     try {
-        metier::Jeu partie(FichierGrille::charger("tests/donnees/" + initial), metier::Regle::creer("conway"));
+        metier::Jeu partie(FichierGrille::charger("tests/donnees/" + initial), std::make_unique<metier::RegleConway>());
         return verifierGrille(partie, *FichierGrille::charger("tests/donnees/" + attendu), iterations);
     } catch (const ErreurFichier&) {
         return false;  // fichier absent : lancer les tests depuis la racine du projet (make test)

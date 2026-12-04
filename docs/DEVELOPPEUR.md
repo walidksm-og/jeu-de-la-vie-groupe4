@@ -20,7 +20,7 @@ La couche métier ne connaît ni SFML ni les fichiers : on peut la tester seule 
 | `GrilleTorique` | redéfinit `normaliser()` : les bords opposés sont reliés |
 | `Cellule` | connaît son état actuel et son prochain état (calcul en deux temps) |
 | `EtatCellule` et ses filles `EtatVivant`, `EtatMort`, `EtatObstacle` | calculent l'état suivant (patron État) |
-| `Regle` et ses filles `RegleConway`, `RegleHighLife` | décident des naissances et des survies (patron Stratégie) |
+| `Regle` et sa fille `RegleConway` | décident des naissances et des survies (patron Stratégie) |
 | `Motif` | constructions pré-programmées (planeur, clignotant, bloc, vaisseau) |
 | `FichierGrille` | lit et écrit le format de l'énoncé, signale les erreurs (`ErreurFichier`) |
 | `DossierSortie` | crée `<nom>_out/` et y enregistre une grille par itération |
@@ -40,7 +40,7 @@ appelle donc d'abord `preparer()` sur toutes les cellules (calcul à partir de l
 
 1. Créer une classe fille de `Regle` dans `src/metier/Regle.h` et `Regle.cpp` :
    redéfinir `naissance()`, `survie()` et `nom()`.
-2. L'ajouter dans `Regle::creer()` avec son nom pour l'option `--regle`.
+2. La donner au `Jeu` à la place de `RegleConway`, dans `Application::creerJeu()`.
 3. Ajouter un test dans `tests/TestsRegles.cpp`.
 
 Aucune autre classe n'est modifiée : `Jeu`, `Grille` et les états ne connaissent que `Regle`.

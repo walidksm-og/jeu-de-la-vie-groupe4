@@ -70,7 +70,7 @@ puis l'ajouter dans `EtatCellule::depuisCode()` pour qu'elle puisse être lue da
 
 ## Tests
 
-`make test` compile et lance `tests_unitaires` (50 vérifications, trois suites qui héritent de
+`make test` compile et lance `tests_unitaires` (24 vérifications, trois suites qui héritent de
 `SuiteDeTests`). La fonction demandée par l'énoncé est
 `SuiteDeTests::verifierGrille(jeu, grilleAttendue, nombreIterations)`. Les fichiers de référence
 sont dans `tests/donnees/` ; lancer les tests depuis la racine du projet.

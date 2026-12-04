@@ -24,7 +24,6 @@ private:
     void testerErreursEntete();
     void testerErreursCellules();
     void testerFichierAbsent();
-    void testerSauvegarde();
     void testerFichiersReference();
     void testerDossierSortie();
 

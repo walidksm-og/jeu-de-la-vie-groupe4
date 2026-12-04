@@ -34,8 +34,6 @@ public:
     int getDelai() const;
     /// Vrai avec --torique.
     bool estTorique() const;
-    /// Nom de la règle (--regle), « conway » par défaut.
-    const std::string& getRegle() const;
 
 private:
     // Constructeur privé : on crée les options uniquement avec analyser().
@@ -51,7 +49,6 @@ private:
     int iterations;
     int delai;
     bool torique;
-    std::string regle;
 };
 
 }  // namespace jdv::presentation

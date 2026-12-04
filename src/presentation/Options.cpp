@@ -9,8 +9,7 @@ namespace jdv::presentation {
 // Valeurs par défaut, utilisées si l'utilisateur ne précise rien.
 Options::Options()
     : programme("jeu_de_la_vie"), console(false), aideDemandee(false),
-      iterations(metier::Jeu::ITERATIONS_PAR_DEFAUT), delai(DELAI_PAR_DEFAUT), torique(false),
-      regle("conway") {}
+      iterations(metier::Jeu::ITERATIONS_PAR_DEFAUT), delai(DELAI_PAR_DEFAUT), torique(false) {}
 
 // Lit tous les mots tapés après le nom du programme, un par un.
 Options Options::analyser(int argc, char* argv[]) {
@@ -33,7 +32,6 @@ std::string Options::aide(const std::string& programme) {
            "  --iterations N     nombre maximal d'itérations (défaut : 100)\n"
            "  --delai MS         durée entre deux itérations en mode graphique (défaut : 200)\n"
            "  --torique          grille torique (les bords opposés sont voisins)\n"
-           "  --regle NOM        conway (défaut) ou highlife\n"
            "  --aide             affiche cette aide\n";
 }
 
@@ -46,7 +44,6 @@ void Options::lireOption(const std::vector<std::string>& args, std::size_t& i) {
     else if (option == "--iterations") { iterations = lireEntier(args, ++i); }
     else if (option == "--delai") { delai = lireEntier(args, ++i); }
     else if (option == "--torique") { torique = true; }
-    else if (option == "--regle") { regle = lireTexte(args, ++i); }
     else if (option == "--aide" || option == "-h") { aideDemandee = true; }
     else if (fichier.empty() && option.substr(0, 2) != "--") { fichier = option; }
     else { throw std::invalid_argument("Option inconnue ou en double : " + option); }
@@ -82,6 +79,5 @@ bool Options::demandeAide() const { return aideDemandee; }
 int Options::getIterations() const { return iterations; }
 int Options::getDelai() const { return delai; }
 bool Options::estTorique() const { return torique; }
-const std::string& Options::getRegle() const { return regle; }
 
 }  // namespace jdv::presentation

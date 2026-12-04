@@ -42,7 +42,7 @@ std::unique_ptr<metier::Grille> SuiteDeTests::grille(const std::vector<std::stri
 }
 
 metier::Jeu SuiteDeTests::jeu(const std::vector<std::string>& rangees, bool torique) {
-    return metier::Jeu(grille(rangees, torique), metier::Regle::creer("conway"));
+    return metier::Jeu(grille(rangees, torique), std::make_unique<metier::RegleConway>());
 }
 
 // Compte le résultat et affiche une ligne [OK] ou [ECHEC].

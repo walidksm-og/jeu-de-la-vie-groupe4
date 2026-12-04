@@ -25,7 +25,6 @@ make test       # lance les 50 tests unitaires
 | `--iterations N` | nombre maximal d'itérations | 100 |
 | `--delai MS` | durée entre deux itérations (mode graphique) | 200 ms |
 | `--torique` | grille torique : les bords opposés sont voisins | bords fermés |
-| `--regle NOM` | `conway` (B3/S23) ou `highlife` (B36/S23) | conway |
 | `--aide` | affiche l'aide | |
 
 Exemples :

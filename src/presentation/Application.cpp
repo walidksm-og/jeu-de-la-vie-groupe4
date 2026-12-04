@@ -23,11 +23,11 @@ void Application::lancer() {
     mode->executer(*jeu);
 }
 
-// Le jeu = la grille lue dans le fichier + la règle choisie.
+// Le jeu = la grille lue dans le fichier + la règle de Conway.
 std::unique_ptr<metier::Jeu> Application::creerJeu() const {
     std::unique_ptr<metier::Grille> grille =
         donnees::FichierGrille::charger(options.getFichier(), options.estTorique());
-    std::unique_ptr<metier::Regle> regle = metier::Regle::creer(options.getRegle());
+    std::unique_ptr<metier::Regle> regle = std::make_unique<metier::RegleConway>();
     return std::make_unique<metier::Jeu>(std::move(grille), std::move(regle));
 }
 

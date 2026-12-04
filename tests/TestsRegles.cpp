@@ -13,7 +13,6 @@ TestsRegles::TestsRegles() : SuiteDeTests("Règles, états et voisinage") {}
 
 void TestsRegles::executer() {
     testerRegleConway();
-    testerRegleHighLife();
     testerEtats();
     testerVoisinage();
     testerNaissance();
@@ -28,13 +27,6 @@ void TestsRegles::testerRegleConway() {
              "Conway : une cellule morte naît avec exactement 3 voisines");
     verifier(regle.survie(2) && regle.survie(3), "Conway : une cellule vivante survit avec 2 ou 3 voisines");
     verifier(!regle.survie(1) && !regle.survie(4), "Conway : elle meurt avec moins de 2 ou plus de 3 voisines");
-}
-
-// HighLife : comme Conway, avec en plus une naissance à 6 voisines.
-void TestsRegles::testerRegleHighLife() {
-    const std::unique_ptr<Regle> regle = Regle::creer("highlife");
-    verifier(regle->naissance(6) && regle->naissance(3), "HighLife : naissance avec 3 ou 6 voisines");
-    verifier(regle->survie(2) && !regle->survie(6), "HighLife : survie avec 2 ou 3 voisines seulement");
 }
 
 // Chaque état donne le bon état suivant (on compare les adresses, car les états sont uniques).
@@ -79,7 +71,7 @@ void TestsRegles::testerMort() {
 void TestsRegles::testerConstructions() {
     bool refuse = false;
     try {
-        Jeu invalide(nullptr, Regle::creer("conway"));
+        Jeu invalide(nullptr, std::make_unique<RegleConway>());
     } catch (const std::invalid_argument&) {
         refuse = true;
     }

@@ -7,7 +7,7 @@
 
 namespace jdv::tests {
 
-/// Vérifie les briques de base : règles de Conway et HighLife, états, voisinage, naissance et mort.
+/// Vérifie les briques de base : règle de Conway, états, voisinage, naissance et mort.
 class TestsRegles : public SuiteDeTests {
 public:
     /// Donne son titre à la suite.
@@ -18,7 +18,6 @@ protected:
 
 private:
     void testerRegleConway();
-    void testerRegleHighLife();
     void testerEtats();
     void testerVoisinage();
     void testerNaissance();

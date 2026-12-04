@@ -3,6 +3,7 @@ jeu_de_la_vie
 tests_unitaires
 tests_tsan
 *.o
+build/
 *.exe
 # résultats du mode console
 *_out/

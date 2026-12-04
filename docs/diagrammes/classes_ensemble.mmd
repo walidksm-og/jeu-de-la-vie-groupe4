@@ -1,0 +1,77 @@
+classDiagram
+direction TB
+class Application
+class Options
+class Mode {
+    <<abstract>>
+}
+class ModeConsole
+class ModeGraphique
+class VueSfml
+class Action {
+    <<enumeration>>
+}
+class Jeu
+class Grille
+class GrilleTorique
+class Cellule
+class EtatCellule {
+    <<abstract>>
+}
+class EtatVivant
+class EtatMort
+class EtatObstacle
+class Regle {
+    <<abstract>>
+}
+class RegleConway
+class Motif
+class CalculParallele
+class FichierGrille {
+    <<utility>>
+}
+class DossierSortie
+class ErreurFichier
+Application *-- "1" Options
+Application ..> Jeu : crée
+Application ..> FichierGrille : charge
+Mode <|-- ModeConsole
+Mode <|-- ModeGraphique
+Mode ..> Jeu : exécute
+ModeConsole *-- "1" DossierSortie
+ModeGraphique ..> VueSfml : crée
+VueSfml ..> Action : produit
+Jeu *-- "1" Grille
+Jeu *-- "1" Regle
+Jeu *-- "1" CalculParallele
+Grille <|-- GrilleTorique
+Grille *-- "1..*" Cellule
+Cellule --> "1" EtatCellule : etat
+EtatCellule <|-- EtatVivant
+EtatCellule <|-- EtatMort
+EtatCellule <|-- EtatObstacle
+Regle <|-- RegleConway
+Jeu ..> Motif : place
+FichierGrille ..> ErreurFichier : lève
+style Application fill:#E3F0FF,stroke:#2F5496
+style Options fill:#E3F0FF,stroke:#2F5496
+style Mode fill:#E3F0FF,stroke:#2F5496
+style ModeConsole fill:#E3F0FF,stroke:#2F5496
+style ModeGraphique fill:#E3F0FF,stroke:#2F5496
+style VueSfml fill:#E3F0FF,stroke:#2F5496
+style Action fill:#E3F0FF,stroke:#2F5496
+style Jeu fill:#E8F6EC,stroke:#2E7D32
+style Grille fill:#E8F6EC,stroke:#2E7D32
+style GrilleTorique fill:#E8F6EC,stroke:#2E7D32
+style Cellule fill:#E8F6EC,stroke:#2E7D32
+style EtatCellule fill:#E8F6EC,stroke:#2E7D32
+style EtatVivant fill:#E8F6EC,stroke:#2E7D32
+style EtatMort fill:#E8F6EC,stroke:#2E7D32
+style EtatObstacle fill:#E8F6EC,stroke:#2E7D32
+style Regle fill:#E8F6EC,stroke:#2E7D32
+style RegleConway fill:#E8F6EC,stroke:#2E7D32
+style CalculParallele fill:#E8F6EC,stroke:#2E7D32
+style Motif fill:#E8F6EC,stroke:#2E7D32
+style FichierGrille fill:#FFF4DC,stroke:#C99700
+style DossierSortie fill:#FFF4DC,stroke:#C99700
+style ErreurFichier fill:#FFF4DC,stroke:#C99700

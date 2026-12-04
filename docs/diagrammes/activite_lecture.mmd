@@ -1,0 +1,25 @@
+%%{init: {"flowchart": {"wrappingWidth": 300, "nodeSpacing": 40, "rankSpacing": 40}}}%%
+flowchart TB
+    debut(( )):::depart --> ouvrir(Ouvrir le fichier)
+    ouvrir --> d0{ }
+    d0 -->|"[impossible]"| e0(Lever ErreurFichier : impossible d'ouvrir)
+    d0 -->|"[ouvert]"| entete(Lire la ligne 1 : lignes colonnes)
+    entete --> d1{ }
+    d1 -->|"[pas exactement deux entiers entre 1 et 1000]"| e1(Lever ErreurFichier : ligne 1)
+    d1 -->|"[dimensions valides]"| creer(Créer une Grille, ou une GrilleTorique si --torique)
+    creer --> d3{ }
+    d3 -->|"[rangée suivante]"| rangee(Lire la rangée et convertir chaque valeur en état)
+    rangee --> d5{ }
+    d5 -->|"[rangée correcte]"| d3
+    d5 -->|"[rangée absente, valeur hors de 0 à 3 ou en trop]"| e3(Lever ErreurFichier : rangée et colonne)
+    d3 -->|"[toutes les rangées lues]"| d6{ }
+    d6 -->|"[fin du fichier]"| ok(Renvoyer la grille)
+    d6 -->|"[données en trop]"| e4(Lever ErreurFichier : données en trop)
+    ok --> fin1((( ))):::arrivee
+    e0 --> m{ }
+    e1 --> m
+    e3 --> m
+    e4 --> m
+    m --> fin2((( ))):::arrivee
+    classDef depart fill:#1F2A44,stroke:#1F2A44
+    classDef arrivee fill:#1F2A44,stroke:#1F2A44,stroke-width:4px

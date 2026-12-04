@@ -1,0 +1,296 @@
+classDiagram
+direction TB
+class Jeu {
+    +ITERATIONS_PAR_DEFAUT : int = 100$
+    -grille : unique_ptr~Grille~
+    -regle : unique_ptr~Regle~
+    -calcul : CalculParallele
+    -iteration : int
+    -stable : bool
+    +Jeu(grille : unique_ptr~Grille~, regle : unique_ptr~Regle~)
+    +iterer() bool
+    +estTermine(iterationsMax : int) bool
+    +estStable() bool
+    +getIteration() int
+    +getGrille() const Grille&
+    +getRegle() const Regle&
+    +placerMotif(motif : const Motif&, ligne : int, colonne : int) void
+    +setThreads(nombre : int) void
+    +getThreads() int
+}
+class Regle {
+    <<abstract>>
+    +naissance(voisinesVivantes : int)* bool
+    +survie(voisinesVivantes : int)* bool
+    +nom()* string
+}
+class Motif {
+    -nom : string
+    -cellules : vector~Position~
+    +Motif(nom : string, cellules : vector~Position~)
+    +getNom() const string&
+    +getCellules() const vector~Position~&
+    +catalogue()$ const vector~Motif~&
+}
+class Position {
+    <<struct>>
+    +ligne : int
+    +colonne : int
+}
+class Grille {
+    +DIMENSION_MAX : int = 1000$
+    -lignes : int
+    -colonnes : int
+    -cellules : vector~Cellule~
+    +Grille(lignes : int, colonnes : int)
+    +getLignes() int
+    +getColonnes() int
+    +cellule(ligne : int, colonne : int) Cellule&
+    +compterVoisinesVivantes(ligne : int, colonne : int) int
+    +compterVivantes() int
+    +evoluer(regle : const Regle&, calcul : const CalculParallele&) bool
+    +placerMotif(motif : const Motif&, ligne : int, colonne : int) void
+    +estTorique() bool
+    +operator==(autre : const Grille&) bool
+    +operator!=(autre : const Grille&) bool
+    +dimensionValide(dimension : int)$ bool
+    #normaliser(ligne : int&, colonne : int&) bool
+    #contient(ligne : int, colonne : int) bool
+    -indice(ligne : int, colonne : int) size_t
+    -preparerLignes(regle : const Regle&, debut : int, fin : int) void
+    -vivanteEn(ligne : int, colonne : int) bool
+}
+class GrilleTorique {
+    +estTorique() bool
+    #normaliser(ligne : int&, colonne : int&) bool
+    -ramener(valeur : int, taille : int)$ int
+}
+class Cellule {
+    -etat : const EtatCellule* «partagé»
+    -prochainEtat : const EtatCellule* «partagé»
+    +Cellule()
+    +Cellule(etat : const EtatCellule&)
+    +estVivante() bool
+    +getEtat() const EtatCellule&
+    +setEtat(nouvelEtat : const EtatCellule&) void
+    +preparer(regle : const Regle&, voisinesVivantes : int) void
+    +appliquer() bool
+}
+class EtatCellule {
+    <<abstract>>
+    #EtatCellule()
+    +EtatCellule(const EtatCellule&) = delete
+    +operator=(const EtatCellule&) EtatCellule& = delete
+    +estVivante()* bool
+    +estObstacle() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int)* const EtatCellule&
+    +code()* int
+    +depuisCode(code : int)$ const EtatCellule*
+}
+class EtatVivant {
+    -EtatVivant()
+    +instance()$ const EtatVivant&
+    +estVivante() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int) const EtatCellule&
+    +code() int
+}
+class EtatMort {
+    -EtatMort()
+    +instance()$ const EtatMort&
+    +estVivante() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int) const EtatCellule&
+    +code() int
+}
+class EtatObstacle {
+    -vivanteFixe : const bool
+    -EtatObstacle(vivanteFixe : bool)
+    +vivant()$ const EtatObstacle&
+    +mort()$ const EtatObstacle&
+    +estVivante() bool
+    +estObstacle() bool
+    +suivant(regle : const Regle&, voisinesVivantes : int) const EtatCellule&
+    +code() int
+}
+class RegleConway {
+    +naissance(voisinesVivantes : int) bool
+    +survie(voisinesVivantes : int) bool
+    +nom() string
+}
+class CalculParallele {
+    -threads : int
+    +CalculParallele(threads : int = 1)
+    +getThreads() int
+    +repartir(lignes : int, travail : const function&) void
+}
+class thread {
+    <<std>>
+}
+class Application {
+    -options : Options
+    +Application(options : Options)
+    +lancer() void
+    -creerJeu() unique_ptr~Jeu~
+    -creerMode() unique_ptr~Mode~
+}
+class Options {
+    +DELAI_PAR_DEFAUT : int = 200$
+    -programme : string
+    -fichier : string
+    -console : bool
+    -aideDemandee : bool
+    -iterations : int
+    -delai : int
+    -torique : bool
+    -threads : int
+    -Options()
+    +analyser(argc : int, argv : char**)$ Options
+    +aide(programme : const string&)$ string
+    +getProgramme() const string&
+    +getFichier() const string&
+    +estModeConsole() bool
+    +demandeAide() bool
+    +getIterations() int
+    +getDelai() int
+    +estTorique() bool
+    +getThreads() int
+    -lireOption(args : const vector~string~&, i : size_t&) void
+    -lireEntier(args : const vector~string~&, i : size_t)$ int
+    -lireTexte(args : const vector~string~&, i : size_t)$ const string&
+}
+class Mode {
+    <<abstract>>
+    +executer(jeu : Jeu&)* void
+}
+class ModeConsole {
+    +LARGEUR_MAX_AFFICHAGE : int = 80$
+    -dossier : DossierSortie
+    -iterationsMax : int
+    -sortie : ostream&
+    +ModeConsole(fichierEntree : const string&, iterationsMax : int, sortie : ostream&)
+    +executer(jeu : Jeu&) void
+    -afficher(grille : const Grille&, iteration : int) void
+    -afficherBilan(jeu : const Jeu&) void
+    -symbole(etat : const EtatCellule&)$ char
+}
+class ModeGraphique {
+    +DELAI_MIN : int = 10$
+    +DELAI_MAX : int = 5000$
+    -delai : int
+    -iterationsMax : int
+    -enPause : bool
+    -motifChoisi : size_t
+    +ModeGraphique(delai : int, iterationsMax : int)
+    +executer(jeu : Jeu&) void
+    -traiter(action : Action, jeu : Jeu&, vue : const VueSfml&) void
+    -avancer(jeu : Jeu&, horloge : Clock&) void
+    -poserMotif(jeu : Jeu&, vue : const VueSfml&) void
+    -titre(jeu : const Jeu&) string
+}
+class VueSfml {
+    +TAILLE_FENETRE_MAX : float = 800$
+    -tailleCellule : float
+    -fenetre : RenderWindow
+    -carres : VertexArray
+    +VueSfml(lignes : int, colonnes : int)
+    +estOuverte() bool
+    +lireActions() vector~Action~
+    +afficher(grille : const Grille&, titre : const string&) void
+    +celluleSouris(ligne : int&, colonne : int&) bool
+    -remplir(grille : const Grille&) void
+    -ajouterCarre(ligne : int, colonne : int, couleur : Color) void
+    -fermerSiDemande(evenement : const Event&) void
+    -calculerTaille(lignes : int, colonnes : int)$ float
+    -traduire(evenement : const Event&, action : Action&)$ bool
+    -traduireTouche(touche : Key, action : Action&)$ bool
+    -couleur(etat : const EtatCellule&)$ Color
+}
+class Action {
+    <<enumeration>>
+    Pause
+    Accelerer
+    Ralentir
+    MotifSuivant
+    PoserMotif
+    Pas
+}
+class FichierGrille {
+    <<utility>>
+    -FichierGrille()
+    +charger(chemin : const string&, torique : bool = false)$ unique_ptr~Grille~
+    +lire(flux : istream&, torique : bool = false)$ unique_ptr~Grille~
+    +sauvegarder(grille : const Grille&, chemin : const string&)$ void
+    +ecrire(grille : const Grille&, flux : ostream&)$ void
+    -lireEntete(flux : istream&, torique : bool)$ unique_ptr~Grille~
+    -lireDimensions(flux : istream&, lignes : int&, colonnes : int&)$ bool
+    -lireRangee(texte : const string&, ligne : int, grille : Grille&)$ void
+    -lireEtat(valeurs : istream&, ligne : int, colonne : int)$ const EtatCellule&
+    -verifierFin(flux : istream&)$ void
+    -position(ligne : int, colonne : int)$ string
+}
+class DossierSortie {
+    -chemin : string
+    +DossierSortie(fichierEntree : const string&)
+    +enregistrer(grille : const Grille&, iteration : int) void
+    +getChemin() const string&
+}
+class runtime_error {
+    <<std>>
+}
+class ErreurFichier
+Jeu *-- "1" Grille : possède
+Jeu *-- "1" Regle : possède
+Jeu *-- "1" CalculParallele : possède
+Grille ..> CalculParallele : utilise
+CalculParallele ..> "1..*" thread : lance
+Jeu ..> Motif : utilise
+Motif *-- "1..*" Position : contient
+Grille <|-- GrilleTorique
+Grille *-- "1..*" Cellule : contient
+Regle <.. Grille : utilise
+Grille ..> Motif : utilise
+Cellule --> "1" EtatCellule : etat, prochainEtat
+EtatCellule <|-- EtatVivant
+EtatCellule <|-- EtatMort
+EtatCellule <|-- EtatObstacle
+Regle <|-- RegleConway
+Regle <.. EtatCellule : interroge
+Application *-- "1" Options
+Application ..> Mode : crée
+Application ..> Jeu : crée
+Application ..> FichierGrille : charge
+Mode <|-- ModeConsole
+Mode <|-- ModeGraphique
+Mode ..> Jeu : exécute
+ModeConsole *-- "1" DossierSortie
+ModeGraphique ..> VueSfml : crée et pilote
+ModeGraphique ..> Action : traite
+VueSfml ..> Action : produit
+runtime_error <|-- ErreurFichier
+FichierGrille ..> ErreurFichier : lève
+FichierGrille ..> Grille : crée
+FichierGrille <.. DossierSortie : utilise
+style Jeu fill:#E8F6EC,stroke:#2E7D32
+style Regle fill:#E8F6EC,stroke:#2E7D32
+style Motif fill:#E8F6EC,stroke:#2E7D32
+style Position fill:#E8F6EC,stroke:#2E7D32
+style Grille fill:#E8F6EC,stroke:#2E7D32
+style GrilleTorique fill:#E8F6EC,stroke:#2E7D32
+style Cellule fill:#E8F6EC,stroke:#2E7D32
+style EtatCellule fill:#E8F6EC,stroke:#2E7D32
+style EtatVivant fill:#E8F6EC,stroke:#2E7D32
+style EtatMort fill:#E8F6EC,stroke:#2E7D32
+style EtatObstacle fill:#E8F6EC,stroke:#2E7D32
+style RegleConway fill:#E8F6EC,stroke:#2E7D32
+style CalculParallele fill:#E8F6EC,stroke:#2E7D32
+style thread fill:#E8F6EC,stroke:#2E7D32
+style Application fill:#E3F0FF,stroke:#2F5496
+style Options fill:#E3F0FF,stroke:#2F5496
+style Mode fill:#E3F0FF,stroke:#2F5496
+style ModeConsole fill:#E3F0FF,stroke:#2F5496
+style ModeGraphique fill:#E3F0FF,stroke:#2F5496
+style VueSfml fill:#E3F0FF,stroke:#2F5496
+style Action fill:#E3F0FF,stroke:#2F5496
+style FichierGrille fill:#FFF4DC,stroke:#C99700
+style DossierSortie fill:#FFF4DC,stroke:#C99700
+style runtime_error fill:#FFF4DC,stroke:#C99700
+style ErreurFichier fill:#FFF4DC,stroke:#C99700

@@ -1,0 +1,31 @@
+classDiagram
+direction TB
+class FichierGrille {
+    <<utility>>
+    -FichierGrille()
+    +charger(chemin : const string&, torique : bool = false)$ unique_ptr~Grille~
+    +lire(flux : istream&, torique : bool = false)$ unique_ptr~Grille~
+    +sauvegarder(grille : const Grille&, chemin : const string&)$ void
+    +ecrire(grille : const Grille&, flux : ostream&)$ void
+    -lireEntete(flux : istream&, torique : bool)$ unique_ptr~Grille~
+    -lireDimensions(flux : istream&, lignes : int&, colonnes : int&)$ bool
+    -lireRangee(texte : const string&, ligne : int, grille : Grille&)$ void
+    -lireEtat(valeurs : istream&, ligne : int, colonne : int)$ const EtatCellule&
+    -verifierFin(flux : istream&)$ void
+    -position(ligne : int, colonne : int)$ string
+}
+class DossierSortie {
+    -chemin : string
+    +DossierSortie(fichierEntree : const string&)
+    +enregistrer(grille : const Grille&, iteration : int) void
+    +getChemin() const string&
+}
+class ErreurFichier
+class runtime_error {
+    <<std>>
+}
+class Grille
+runtime_error <|-- ErreurFichier
+FichierGrille ..> ErreurFichier : lève
+FichierGrille ..> Grille : crée
+DossierSortie ..> FichierGrille : utilise

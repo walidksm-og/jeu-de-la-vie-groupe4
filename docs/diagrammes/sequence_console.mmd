@@ -1,0 +1,64 @@
+%%{init: {"sequence": {"mirrorActors": true, "actorMargin": 22, "width": 105, "messageFontSize": 18, "actorFontSize": 18, "noteFontSize": 17, "messageMargin": 28, "boxMargin": 6}}}%%
+sequenceDiagram
+    autonumber
+    actor U as Utilisateur
+    participant M as main
+    participant O as Options
+    U->>M: ./jeu_de_la_vie f.txt --console
+    M->>O: analyser(argc, argv)
+    O-->>M: options
+    create participant A as :Application
+    M->>A: Application(options)
+    M->>A: lancer()
+    participant F as FichierGrille
+    A->>F: charger(fichier, false)
+    break fichier introuvable
+        F--)M: lève ErreurFichier « Impossible d'ouvrir le fichier »
+        M-->>U: message d'erreur + aide, code retour 1
+    end
+    break première ligne incorrecte
+        F--)M: lève ErreurFichier « Ligne 1 : deux entiers… »
+        M-->>U: message d'erreur + aide, code retour 1
+    end
+    create participant G as :Grille
+    F->>G: Grille(lignes, colonnes)
+    create participant CE as :Cellule
+    G->>CE: Cellule() pour chaque case (morte)
+    loop pour chaque rangée, puis chaque valeur lue
+        break valeur invalide, rangée manquante ou trop longue
+            F--)M: lève ErreurFichier « Rangée r, colonne c : … »
+            M-->>U: message d'erreur + aide, code retour 1
+        end
+        F->>CE: setEtat(EtatCellule::depuisCode(valeur))
+    end
+    F-->>A: grille
+    create participant J as :Jeu
+    A->>J: Jeu(grille, RegleConway)
+    A->>J: setThreads(options.getThreads())
+    create participant C as :ModeConsole
+    A->>C: ModeConsole(fichier, 100, cout)
+    create participant D as :DossierSortie
+    C->>D: DossierSortie(fichier)
+    Note over D: crée le dossier f_out/
+    A->>C: executer(jeu)
+    C-->>U: affiche l'itération 0
+    loop tant que estTermine(100) renvoie faux (ni stable, ni 100 itérations)
+        C->>J: iterer()
+        J->>G: evoluer(regle, calcul)
+        G->>CE: preparer() par bandes en parallèle, puis appliquer()
+        CE-->>G: état changé ou non
+        G-->>J: vrai si au moins une cellule a changé
+        break aucune cellule n'a changé : le jeu n'évolue plus
+            J-->>C: faux (stable = vrai)
+        end
+        J-->>C: vrai (itération n)
+        C->>D: enregistrer(grille, n)
+        D->>F: sauvegarder(grille, "f_out/iteration_n.txt")
+        Note over D,F: un fichier par itération dans f_out/
+        C-->>U: affiche l'itération n
+    end
+    Note over C: fin de boucle : stable OU 100 itérations atteintes
+    C-->>U: bilan : « n'évolue plus » ou « maximum atteint »
+    C-->>A: fin de executer() : simulation terminée
+    A-->>M: fin de lancer()
+    M-->>U: code retour 0

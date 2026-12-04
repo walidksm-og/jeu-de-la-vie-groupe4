@@ -1,0 +1,98 @@
+classDiagram
+direction TB
+class Jeu {
+    +ITERATIONS_PAR_DEFAUT : int = 100$
+    -grille : unique_ptr~Grille~
+    -regle : unique_ptr~Regle~
+    -calcul : CalculParallele
+    -iteration : int
+    -stable : bool
+    +Jeu(grille : unique_ptr~Grille~, regle : unique_ptr~Regle~)
+    +iterer() bool
+    +estTermine(iterationsMax : int) bool
+    +estStable() bool
+    +getIteration() int
+    +getGrille() const Grille&
+    +getRegle() const Regle&
+    +placerMotif(motif : const Motif&, ligne : int, colonne : int) void
+    +setThreads(nombre : int) void
+    +getThreads() int
+}
+class Regle {
+    <<abstract>>
+}
+class CalculParallele {
+    -threads : int
+    +CalculParallele(threads : int = 1)
+    +getThreads() int
+    +repartir(lignes : int, travail : const function&) void
+}
+class thread {
+    <<std>>
+}
+class Grille {
+    +DIMENSION_MAX : int = 1000$
+    -lignes : int
+    -colonnes : int
+    -cellules : vector~Cellule~
+    +Grille(lignes : int, colonnes : int)
+    +getLignes() int
+    +getColonnes() int
+    +cellule(ligne : int, colonne : int) Cellule&
+    +compterVoisinesVivantes(ligne : int, colonne : int) int
+    +compterVivantes() int
+    +evoluer(regle : const Regle&, calcul : const CalculParallele&) bool
+    +placerMotif(motif : const Motif&, ligne : int, colonne : int) void
+    +estTorique() bool
+    +operator==(autre : const Grille&) bool
+    +operator!=(autre : const Grille&) bool
+    +dimensionValide(dimension : int)$ bool
+    #normaliser(ligne : int&, colonne : int&) bool
+    #contient(ligne : int, colonne : int) bool
+    -indice(ligne : int, colonne : int) size_t
+    -preparerLignes(regle : const Regle&, debut : int, fin : int) void
+    -vivanteEn(ligne : int, colonne : int) bool
+}
+class GrilleTorique {
+    +estTorique() bool
+    #normaliser(ligne : int&, colonne : int&) bool
+    -ramener(valeur : int, taille : int)$ int
+}
+class Cellule {
+    -etat : const EtatCellule* «partagé»
+    -prochainEtat : const EtatCellule* «partagé»
+    +Cellule()
+    +Cellule(etat : const EtatCellule&)
+    +estVivante() bool
+    +getEtat() const EtatCellule&
+    +setEtat(nouvelEtat : const EtatCellule&) void
+    +preparer(regle : const Regle&, voisinesVivantes : int) void
+    +appliquer() bool
+}
+class EtatCellule {
+    <<abstract>>
+}
+class Motif {
+    -nom : string
+    -cellules : vector~Position~
+    +Motif(nom : string, cellules : vector~Position~)
+    +getNom() const string&
+    +getCellules() const vector~Position~&
+    +catalogue()$ const vector~Motif~&
+}
+class Position {
+    <<struct>>
+    +ligne : int
+    +colonne : int
+}
+Jeu *-- "1" Grille : possède
+Jeu *-- "1" Regle : possède
+Jeu *-- "1" CalculParallele : possède
+Jeu ..> Motif : utilise
+Grille ..> CalculParallele : utilise
+CalculParallele ..> "1..*" thread : lance
+Grille <|-- GrilleTorique
+Grille *-- "1..*" Cellule : contient
+Grille ..> Motif : utilise
+Motif *-- "1..*" Position : contient
+Cellule --> "1" EtatCellule : etat, prochainEtat

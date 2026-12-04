@@ -46,6 +46,11 @@ de sa propre bande. La deuxième étape (`appliquer()`) est faite ensuite, par u
 `make tsan` relance les tests avec ThreadSanitizer pour vérifier qu'aucune donnée n'est
 partagée de façon dangereuse.
 
+## Diagrammes UML
+
+Les sources Mermaid des diagrammes UML (classes, activité, séquence) sont dans
+`docs/diagrammes/`. On les met à jour dans le même commit que le code qu'elles décrivent.
+
 ## Ajouter une nouvelle règle
 
 1. Créer une classe fille de `Regle` dans `src/metier/Regle.h` et `Regle.cpp` :

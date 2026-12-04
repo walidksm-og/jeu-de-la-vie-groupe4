@@ -14,6 +14,14 @@ make test       # lance les 24 tests unitaires
 make tsan       # relance les tests avec ThreadSanitizer (calcul parallèle)
 ```
 
+### Dans VS Code
+
+Le dossier `.vscode/` contient la configuration du projet (extension C/C++ de Microsoft) :
+
+- `Ctrl+Shift+B` lance `make` (les erreurs de compilation s'affichent dans l'onglet Problèmes) ;
+- `F5` compile puis lance le programme dans le débogueur gdb (points d'arrêt, variables, pile d'appels) ;
+- IntelliSense sait où sont les en-têtes (`src/` et `tests/`) : complétion et navigation entre les fichiers.
+
 ## 2. Utilisation
 
 ```bash

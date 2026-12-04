@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Déboguer le jeu (mode console, exemple de l'énoncé)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/jeu_de_la_vie",
+            "args": ["exemples/enonce.txt", "--console", "--iterations", "4"],
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "preLaunchTask": "make"
+        },
+        {
+            "name": "Déboguer les tests unitaires",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/tests_unitaires",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "preLaunchTask": "make"
+        }
+    ]
+}

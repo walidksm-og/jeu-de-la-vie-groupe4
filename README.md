@@ -10,7 +10,8 @@ Groupe 4 : Amine Tial, Noah Biais, Walid Kasmi.
 ```bash
 sudo apt-get install g++ make libsfml-dev
 make            # compile jeu_de_la_vie et tests_unitaires, sans aucun avertissement
-make test       # lance les 50 tests unitaires
+make test       # lance les 24 tests unitaires
+make tsan       # relance les tests avec ThreadSanitizer (calcul parallèle)
 ```
 
 ## 2. Utilisation

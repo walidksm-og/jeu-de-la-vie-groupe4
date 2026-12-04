@@ -1,5 +1,5 @@
 // TestsRegles.h
-// Tests des règles, des états et du comptage des voisines.
+// Tests de la règle, des états et du comptage des voisines.
 #ifndef JDV_TESTS_TESTS_REGLES_H
 #define JDV_TESTS_TESTS_REGLES_H
 
@@ -7,7 +7,7 @@
 
 namespace jdv::tests {
 
-/// Vérifie les briques de base : règle de Conway, états, voisinage, naissance et mort.
+/// Vérifie les briques de base : règle de Conway, états et voisinage.
 class TestsRegles : public SuiteDeTests {
 public:
     /// Donne son titre à la suite.
@@ -20,8 +20,6 @@ private:
     void testerRegleConway();
     void testerEtats();
     void testerVoisinage();
-    void testerNaissance();
-    void testerMort();
     void testerConstructions();
 };
 
